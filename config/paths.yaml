@@ -1,0 +1,35 @@
+inputs:
+  boundary: "data/processed/boundary/study_area_boundary.shp"
+  nodes: "data/processed/nodes/spring_migration_nodes_laea.shp"
+  stopovers_csv: "data/processed/nodes/stopover_points.csv"
+  dem: "data/processed/environment/dem_laea.tif"
+  slope: "data/processed/environment/slope_laea.tif"
+  landcover: "data/processed/environment/worldcover_laea.tif"
+  distance_to_water: "data/processed/environment/distance_to_water.tif"
+  hsm: "data/processed/candidates/hsm.tif"
+  candidate_pool: "data/processed/candidates/candidate_pool_strict.gpkg"
+  wind_gem_xlsx: "data/processed/infrastructure/wind/global_wind_power_tracker_feb2026.xlsx"
+  powerline_shp: "data/processed/infrastructure/powerlines/study_area_powerlines.shp"
+
+private_inputs:
+  gps_points: "data/raw/gps/dianwei.shp"
+  gps_lines: "data/raw/gps/lines.shp"
+
+outputs:
+  phase3_root: "results/phase3"
+  phase3_rasters: "results/phase3/rasters"
+  phase3_tables: "results/phase3/tables"
+  phase3_vectors: "results/phase3/vectors"
+  phase3_cs_ready: "results/phase3/cs_ready"
+  phase4_root: "results/phase4"
+  phase4_lcp: "results/phase4/lcp"
+  phase4_cs: "results/phase4/circuitscape"
+  phase4_network: "results/phase4/network"
+  phase5_root: "results/phase5"
+  phase5_tables: "results/phase5/tables"
+  phase5_vectors: "results/phase5/vectors"
+  phase5_figures: "results/phase5/figures"
+  logs: "results/logs"
+
+runtime:
+  julia_root: "results/runtime/julia"

@@ -1,0 +1,49 @@
+baseline_run: "N1_CONTROL"
+composite_run: "C1_N1_W1_PLMED"
+
+robustness_core_runs:
+  - "C1_N1_W1_PLMED"
+  - "WIND_ONLY_N1_W1"
+  - "PL_ONLY_N1_PLMED"
+  - "C1_N2_W1_PLMED"
+  - "C1_N3_W1_PLMED"
+
+robustness_supplemental_runs:
+  - "C1_N1_W2_PLMED"
+  - "C1_N1_W1_PLLOW"
+  - "C1_N1_W1_PLHIGH"
+
+min_patch_area_km2: 10
+display_top_n_primary: 20
+display_top_n_secondary: 50
+score_scale: 100
+
+clip_quantiles: [0.01, 0.99]
+lcp_proximity_threshold_km: 25
+predictors_to_clip:
+  - "composite_current_mean"
+  - "delta_positive_mean"
+
+weights:
+  habitat: 0.40
+  connectivity: 0.40
+  disturbance_response: 0.20
+
+habitat_components:
+  hsm_mean: 0.70
+  hsm_p95: 0.30
+
+connectivity_components:
+  composite_current_mean: 0.60
+  lcp_nearby_score: 0.40
+
+disturbance_response_components:
+  delta_positive_mean: 0.50
+  delta_positive_share: 0.50
+
+robustness_summary_metric: "mean_rank_pct"
+robustness_top_quartile_threshold: 0.25
+robustness_top_decile_threshold: 0.10
+
+diagnostic_correlation_method: "spearman"
+diagnostic_high_corr_threshold: 0.75

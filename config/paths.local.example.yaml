@@ -1,0 +1,6 @@
+private_inputs:
+  gps_points: "data/raw/gps/dianwei.shp"
+  gps_lines: "data/raw/gps/lines.shp"
+
+runtime:
+  julia_root: "results/runtime/julia"

@@ -1,0 +1,226 @@
+global:
+  analysis_crs_wkt: 'PROJCS["WNC_Flyway_LAEA",GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137,298.257223563]],PRIMEM["Greenwich",0],UNIT["Degree",0.0174532925199433]],PROJECTION["Lambert_Azimuthal_Equal_Area"],PARAMETER["latitude_of_origin",40.251439],PARAMETER["central_meridian",117.042485],PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["Meter",1]]'
+  single_factor_scale: [1, 10]
+  natural_raw_bounds: [1, 10]
+  infra_raw_bounds: [0, 5]
+  composite_raw_bounds: [1, 15]
+  final_scale: [1, 100]
+  final_rescale_bounds: [1, 15]
+  primary_natural_profiles: ["N1_balanced", "N2_terrain", "N3_habitat_water"]
+  primary_wind_scenarios: ["W1_equal_intensity", "W2_capacity_modulated_intensity"]
+  primary_powerline_scenarios: ["PL_low", "PL_medium", "PL_high"]
+  exploratory_wind_scenarios: ["W4_allometric_extent"]
+
+layer_sources:
+  boundary: "data/processed/boundary/study_area_boundary.shp"
+  nodes: "data/processed/nodes/spring_migration_nodes_laea.shp"
+  dem: "data/processed/environment/dem_laea.tif"
+  slope: "data/processed/environment/slope_laea.tif"
+  landcover: "data/processed/environment/worldcover_laea.tif"
+  distance_to_water: "data/processed/environment/distance_to_water.tif"
+  wind_gem_xlsx: "data/processed/infrastructure/wind/global_wind_power_tracker_feb2026.xlsx"
+  powerline_shp: "data/processed/infrastructure/powerlines/study_area_powerlines.shp"
+
+response_functions:
+  elev_medium:
+    type: "linear"
+    from: [0, 4500]
+    to: [1, 10]
+  elev_strong:
+    type: "exponential"
+    from: [0, 4500]
+    to: [1, 10]
+    shape: 2.2
+
+  slope_medium:
+    type: "linear"
+    from: [0, 30]
+    to: [1, 10]
+  slope_strong:
+    type: "exponential"
+    from: [0, 30]
+    to: [1, 10]
+    shape: 1.8
+
+  water_linear:
+    type: "linear"
+    from: [0, 30]
+    to: [1, 10]
+  water_exponential:
+    type: "exponential"
+    from: [0, 30]
+    to: [1, 10]
+    shape: 1.7
+  water_threshold:
+    type: "threshold"
+    breaks: [0, 1, 5, 15, 30, 60]
+    values: [1, 2, 4, 7, 10]
+
+  lc_conservative:
+    type: "lookup"
+    values:
+      "10": 5
+      "20": 4
+      "30": 3
+      "40": 3
+      "50": 8
+      "60": 6
+      "70": 10
+      "80": 7
+      "90": 1
+      "95": 4
+      "100": 6
+  lc_medium:
+    type: "lookup"
+    values:
+      "10": 6
+      "20": 4
+      "30": 3
+      "40": 2
+      "50": 9
+      "60": 6
+      "70": 10
+      "80": 7
+      "90": 1
+      "95": 5
+      "100": 6
+  lc_aggressive:
+    type: "lookup"
+    values:
+      "10": 7
+      "20": 5
+      "30": 3
+      "40": 2
+      "50": 10
+      "60": 7
+      "70": 10
+      "80": 8
+      "90": 1
+      "95": 6
+      "100": 7
+
+natural_profiles:
+  N1_balanced:
+    response:
+      elevation: "elev_medium"
+      slope: "slope_medium"
+      landcover: "lc_medium"
+      distance_to_water: "water_exponential"
+    weights_name: "equal_weights"
+    weights:
+      elevation: 1
+      slope: 1
+      landcover: 1
+      distance_to_water: 1
+    barrier: "barrier_medium"
+  N2_terrain:
+    response:
+      elevation: "elev_strong"
+      slope: "slope_strong"
+      landcover: "lc_conservative"
+      distance_to_water: "water_linear"
+    weights_name: "terrain_emphasis"
+    weights:
+      elevation: 2
+      slope: 2
+      landcover: 1
+      distance_to_water: 1
+    barrier: "barrier_strict"
+  N3_habitat_water:
+    response:
+      elevation: "elev_medium"
+      slope: "slope_medium"
+      landcover: "lc_aggressive"
+      distance_to_water: "water_threshold"
+    weights_name: "habitat_water_emphasis"
+    weights:
+      elevation: 1
+      slope: 1
+      landcover: 2
+      distance_to_water: 2
+    barrier: "barrier_medium"
+
+barrier_rules:
+  barrier_medium:
+    threshold_m: 4500
+    override_value_raw: 10
+  barrier_strict:
+    threshold_m: 4200
+    override_value_raw: 10
+
+wind_scenarios:
+  W1_equal_intensity:
+    execute: true
+    primary: true
+    core_km: 2
+    truncate_km: 10
+    tail_fraction_at_truncate: 0.05
+    intensity_mode: "constant"
+    rmax_raw: 3
+  W2_capacity_modulated_intensity:
+    execute: true
+    primary: true
+    core_km: 2
+    truncate_km: 10
+    tail_fraction_at_truncate: 0.05
+    intensity_mode: "capacity_class"
+    capacity_breaks_mw: [10, 100]
+    classes: ["small", "medium", "large"]
+    rmax_raw:
+      small: 2
+      medium: 3
+      large: 4
+    missing_capacity_class: "medium"
+  W3_footprint_informed:
+    execute: false
+    primary: false
+    footprint_required: true
+  W4_allometric_extent:
+    execute: false
+    primary: false
+    exploratory: true
+    core_km: 2
+    truncate_km: 10
+    tail_fraction_at_truncate: 0.05
+    intensity_mode: "capacity_class"
+    capacity_breaks_mw: [10, 100]
+    classes: ["small", "medium", "large"]
+    rmax_raw:
+      small: 2
+      medium: 3
+      large: 4
+    missing_capacity_class: "medium"
+    alpha: 0.35
+    max_extent_km: 20
+
+powerline_scenarios:
+  PL_low:
+    execute: true
+    core_km: 1
+    truncate_km: 3
+    tail_fraction_at_truncate: 0.05
+    rmax_raw: 1.5
+  PL_medium:
+    execute: true
+    core_km: 2
+    truncate_km: 5
+    tail_fraction_at_truncate: 0.05
+    rmax_raw: 2.5
+  PL_high:
+    execute: true
+    core_km: 4
+    truncate_km: 8
+    tail_fraction_at_truncate: 0.05
+    rmax_raw: 4.0
+
+composite_rules:
+  infra_merge: "max"
+  infra_merge_alt: "additive_capped"
+  additive_capped_cap_raw: 5
+  assembly: "additive"
+  assembly_note: "Infrastructure is treated as additional friction imposed on the historical natural migration network."
+
+output_rules:
+  write_geotiff: true
+  write_ascii: true
+  write_manifest: true

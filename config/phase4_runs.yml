@@ -1,0 +1,86 @@
+runs:
+  N1_CONTROL:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_natural_N1_balanced.asc
+
+  C1_N1_W1_PLMED:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W1_equal_intensity_PL_medium.asc
+
+  WIND_ONLY_N1_W1:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W1_equal_intensity_PL0_none.asc
+
+  PL_ONLY_N1_PLMED:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W0_none_PL_medium.asc
+
+  N2_CONTROL:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_natural_N2_terrain.asc
+
+  C1_N2_W1_PLMED:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_composite_N2_terrain_W1_equal_intensity_PL_medium.asc
+
+  N3_CONTROL:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_natural_N3_habitat_water.asc
+
+  C1_N3_W1_PLMED:
+    tier: core
+    resistance_ascii: results/phase3/cs_ready/R_composite_N3_habitat_water_W1_equal_intensity_PL_medium.asc
+
+  C1_N1_W2_PLMED:
+    tier: supplemental
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W2_capacity_modulated_intensity_PL_medium.asc
+
+  C1_N1_W1_PLLOW:
+    tier: supplemental
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W1_equal_intensity_PL_low.asc
+
+  C1_N1_W1_PLHIGH:
+    tier: supplemental
+    resistance_ascii: results/phase3/cs_ready/R_composite_N1_balanced_W1_equal_intensity_PL_high.asc
+
+comparisons:
+  MAIN_N1:
+    baseline: N1_CONTROL
+    target: C1_N1_W1_PLMED
+    tier: core
+
+  FACTOR_WIND:
+    baseline: N1_CONTROL
+    target: WIND_ONLY_N1_W1
+    tier: core
+
+  FACTOR_PL:
+    baseline: N1_CONTROL
+    target: PL_ONLY_N1_PLMED
+    tier: core
+
+  SENS_N2:
+    baseline: N2_CONTROL
+    target: C1_N2_W1_PLMED
+    tier: core
+
+  SENS_N3:
+    baseline: N3_CONTROL
+    target: C1_N3_W1_PLMED
+    tier: core
+
+  SUP_WIND_MODEL:
+    baseline: C1_N1_W1_PLMED
+    target: C1_N1_W2_PLMED
+    tier: supplemental
+
+  SUP_PL_LOW:
+    baseline: C1_N1_W1_PLMED
+    target: C1_N1_W1_PLLOW
+    tier: supplemental
+
+  SUP_PL_HIGH:
+    baseline: C1_N1_W1_PLMED
+    target: C1_N1_W1_PLHIGH
+    tier: supplemental
+
