@@ -1,7 +1,6 @@
 /config/paths.local.yaml
 /WNC_Migration_Draft_v1.docx
 /WNC_Migration_Draft_v2.docx
-/WNC_Migration_Draft_v3.docx
 /data/**
 !/data/
 !/data/**/
